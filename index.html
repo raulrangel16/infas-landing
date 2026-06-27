@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFAS Biomedical CMMS — Gestión Biomédica para Hospitales Colombianos</title>
+  <meta name="description" content="Sistema de gestión de equipos biomédicos para hospitales y clínicas en Colombia. Cumplimiento normativo, mantenimientos, calibraciones, tecnovigilancia y más." />
+  <meta property="og:title" content="INFAS Biomedical CMMS" />
+  <meta property="og:description" content="Gestión integral del parque tecnológico biomédico para hospitales colombianos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Montserrat', sans-serif; color: #0D1B2A; background: #fff; }
+
+    /* ── Navbar ─────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(25, 43, 66, 0.97); backdrop-filter: blur(10px);
+      padding: 0 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; border-bottom: 1px solid rgba(40,140,147,0.3);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-text { font-size: 22px; font-weight: 900; line-height: 1; }
+    .nav-logo-text span:first-child { color: #288C93; }
+    .nav-logo-text span:last-child  { color: #fff; }
+    .nav-sub { font-size: 8px; color: #8CC9BE; letter-spacing: 0.2em; margin-top: 2px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: #8CC9BE; text-decoration: none; font-size: 13px; font-weight: 600; transition: color .2s; }
+    .nav-links a:hover { color: #fff; }
+    .btn-demo {
+      background: #288C93; color: #fff; border: none; padding: 8px 20px;
+      border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: background .2s;
+    }
+    .btn-demo:hover { background: #1e6b71; }
+
+    /* ── Hero ───────────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0D1B2A 0%, #192B42 50%, #0E6876 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 5% 60px; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(40,140,147,0.15) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; max-width: 800px; }
+    .hero-badge {
+      display: inline-block; background: rgba(40,140,147,0.2); border: 1px solid #288C93;
+      color: #8CC9BE; font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      padding: 6px 16px; border-radius: 20px; margin-bottom: 24px; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 64px); font-weight: 900; color: #fff;
+      line-height: 1.1; margin-bottom: 20px; letter-spacing: -1px;
+    }
+    .hero h1 span { color: #288C93; }
+    .hero p {
+      font-size: clamp(15px, 2vw, 18px); color: #8CC9BE; line-height: 1.7;
+      margin-bottom: 36px; max-width: 600px; margin-left: auto; margin-right: auto;
+    }
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: #288C93; color: #fff; padding: 14px 32px; border-radius: 10px;
+      font-size: 15px; font-weight: 700; text-decoration: none; border: none; cursor: pointer;
+      transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #1e6b71; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(40,140,147,0.4); }
+    .btn-secondary {
+      background: transparent; color: #fff; padding: 14px 32px; border-radius: 10px;
+      font-size: 15px; font-weight: 700; text-decoration: none; border: 2px solid rgba(255,255,255,0.3);
+      cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+    .hero-stats {
+      display: flex; gap: 40px; justify-content: center; margin-top: 60px;
+      flex-wrap: wrap;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-size: 36px; font-weight: 900; color: #288C93; line-height: 1; }
+    .hero-stat-label { font-size: 12px; color: #8CC9BE; margin-top: 4px; }
+
+    /* ── Sections ───────────────────────────────────────────────────────── */
+    section { padding: 80px 5%; }
+    .section-label {
+      font-size: 11px; color: #288C93; text-transform: uppercase;
+      letter-spacing: 2px; font-weight: 700; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(24px, 4vw, 40px); font-weight: 900;
+      color: #0D1B2A; margin-bottom: 16px; letter-spacing: -0.5px;
+    }
+    .section-subtitle {
+      font-size: 16px; color: #6B7280; line-height: 1.7;
+      max-width: 600px; margin-bottom: 48px;
+    }
+    .section-center { text-align: center; }
+    .section-center .section-subtitle { margin-left: auto; margin-right: auto; }
+
+    /* ── Módulos ─────────────────────────────────────────────────────────── */
+    .modulos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .modulo-card {
+      background: #fff; border: 1px solid #E2E8F0; border-radius: 16px;
+      padding: 24px; transition: all .2s; position: relative; overflow: hidden;
+    }
+    .modulo-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--color);
+    }
+    .modulo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+    .modulo-icon { font-size: 32px; margin-bottom: 14px; }
+    .modulo-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+    .modulo-desc { font-size: 12px; color: #6B7280; line-height: 1.6; }
+    .modulo-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .modulo-tag {
+      font-size: 9px; padding: 2px 8px; border-radius: 20px;
+      background: var(--bg); color: var(--color); font-weight: 700;
+    }
+
+    /* ── Normativas ──────────────────────────────────────────────────────── */
+    .normas-bg { background: #F7FAFC; }
+    .normas-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px;
+    }
+    .norma-card {
+      background: #fff; border: 1px solid #E2E8F0; border-radius: 12px;
+      padding: 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .norma-icon {
+      width: 40px; height: 40px; border-radius: 10px; background: #EFF6FF;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .norma-name { font-size: 12px; font-weight: 700; color: #1D4ED8; }
+    .norma-desc { font-size: 10px; color: #6B7280; margin-top: 2px; }
+
+    /* ── Planes ──────────────────────────────────────────────────────────── */
+    .planes-bg { background: #192B42; }
+    .planes-bg .section-title { color: #fff; }
+    .planes-bg .section-subtitle { color: #8CC9BE; }
+    .planes-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px;
+    }
+    .plan-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 28px; position: relative; transition: all .2s;
+    }
+    .plan-card.popular {
+      background: #288C93; border-color: #288C93;
+      transform: scale(1.03);
+    }
+    .plan-card:hover { transform: translateY(-4px) scale(1.01); }
+    .plan-card.popular:hover { transform: translateY(-4px) scale(1.04); }
+    .plan-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: #E1BE54; color: #0D1B2A; font-size: 10px; font-weight: 800;
+      padding: 4px 14px; border-radius: 20px; letter-spacing: 1px;
+    }
+    .plan-nombre { font-size: 14px; font-weight: 700; color: #8CC9BE; margin-bottom: 8px; }
+    .plan-precio { font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
+    .plan-periodo { font-size: 12px; color: #8CC9BE; }
+    .plan-equipos { font-size: 12px; color: #8CC9BE; margin: 12px 0; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .plan-features { list-style: none; margin: 16px 0; }
+    .plan-features li { font-size: 12px; color: #8CC9BE; padding: 4px 0; display: flex; gap: 8px; }
+    .plan-features li::before { content: '✓'; color: #288C93; font-weight: 700; }
+    .plan-card.popular .plan-features li::before { color: #fff; }
+    .plan-card.popular .plan-features li { color: rgba(255,255,255,0.9); }
+    .btn-plan {
+      width: 100%; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: center; border: 2px solid rgba(255,255,255,0.3);
+      background: transparent; color: #fff; transition: all .2s; text-decoration: none;
+      display: block;
+    }
+    .btn-plan:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+    .plan-card.popular .btn-plan { background: #fff; color: #288C93; border-color: #fff; }
+    .plan-card.popular .btn-plan:hover { background: #f0fafb; }
+
+    /* ── Por qué INFAS ───────────────────────────────────────────────────── */
+    .porque-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px;
+    }
+    .porque-card { text-align: center; padding: 20px; }
+    .porque-icon { font-size: 40px; margin-bottom: 14px; }
+    .porque-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+    .porque-desc { font-size: 13px; color: #6B7280; line-height: 1.6; }
+
+    /* ── Testimonios ─────────────────────────────────────────────────────── */
+    .testimonios-bg { background: #F7FAFC; }
+    .testimonios-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+    }
+    .testimonio-card {
+      background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px;
+    }
+    .testimonio-stars { color: #E1BE54; font-size: 16px; margin-bottom: 12px; }
+    .testimonio-text { font-size: 13px; color: #374151; line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+    .testimonio-autor { display: flex; align-items: center; gap: 10px; }
+    .testimonio-avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #192B42;
+      display: flex; align-items: center; justify-content: center;
+      color: #288C93; font-size: 14px; font-weight: 800;
+    }
+    .testimonio-nombre { font-size: 13px; font-weight: 700; }
+    .testimonio-cargo { font-size: 11px; color: #9CA3AF; }
+
+    /* ── CTA ─────────────────────────────────────────────────────────────── */
+    .cta-bg {
+      background: linear-gradient(135deg, #0D1B2A, #192B42);
+      text-align: center; padding: 80px 5%;
+    }
+    .cta-bg .section-title { color: #fff; }
+    .cta-bg p { color: #8CC9BE; font-size: 16px; margin-bottom: 32px; }
+
+    /* ── Contacto ────────────────────────────────────────────────────────── */
+    .contacto-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #CBD5E0;
+      font-size: 13px; font-family: 'Montserrat', sans-serif; outline: none; transition: border .2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #288C93; }
+    .contacto-info { display: flex; flex-direction: column; gap: 20px; }
+    .contacto-item { display: flex; align-items: center; gap: 14px; }
+    .contacto-item-icon {
+      width: 44px; height: 44px; border-radius: 10px; background: #EFF6FF;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .contacto-item-label { font-size: 11px; color: #9CA3AF; }
+    .contacto-item-value { font-size: 14px; font-weight: 700; }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      background: #0D1B2A; color: #8CC9BE; padding: 40px 5% 24px;
+      border-top: 1px solid rgba(40,140,147,0.3);
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 32px;
+    }
+    .footer-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 8px; }
+    .footer-links a { color: #8CC9BE; text-decoration: none; font-size: 12px; transition: color .2s; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: 11px; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .contacto-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .planes-grid { grid-template-columns: 1fr; }
+      .plan-card.popular { transform: none; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+    }
+
+    /* ── Scroll animation ────────────────────────────────────────────────── */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: all .6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────────────────── -->
+<nav>
+  <a href="#inicio" class="nav-logo">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+      <rect x="13" y="3" width="10" height="30" rx="3" fill="#288C93"/>
+      <rect x="3" y="13" width="30" height="10" rx="3" fill="#288C93"/>
+      <circle cx="18" cy="18" r="4" fill="#192B42"/>
+    </svg>
+    <div>
+      <div class="nav-logo-text"><span>IN</span><span>FAS</span></div>
+      <div class="nav-sub">BIOMEDICAL · CMMS</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#modulos">Módulos</a>
+    <a href="#normativas">Normativas</a>
+    <a href="#planes">Planes</a>
+    <a href="#testimonios">Clientes</a>
+    <a href="#contacto">Contacto</a>
+    <a href="https://meditech-cmms-web.vercel.app" target="_blank" class="btn-demo">Ingresar al sistema →</a>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────────────── -->
+<section class="hero" id="inicio">
+  <div class="hero-content">
+    <div class="hero-badge">🇨🇴 Hecho para hospitales colombianos</div>
+    <h1>Gestión biomédica<br/><span>inteligente y normativa</span></h1>
+    <p>INFAS es la plataforma SaaS que centraliza el control de equipos médicos, mantenimientos, calibraciones y cumplimiento normativo en un solo lugar.</p>
+    <div class="hero-buttons">
+      <a href="#contacto" class="btn-primary">🚀 Solicitar demo gratuita</a>
+      <a href="#modulos" class="btn-secondary">Ver módulos →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">27+</div>
+        <div class="hero-stat-label">Módulos integrados</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">12</div>
+        <div class="hero-stat-label">Normativas cubiertas</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">100%</div>
+        <div class="hero-stat-label">En la nube · PWA</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">24/7</div>
+        <div class="hero-stat-label">Disponibilidad</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Por qué INFAS ────────────────────────────────────────────────────────── -->
+<section id="porque">
+  <div class="section-center fade-in">
+    <div class="section-label">¿Por qué INFAS?</div>
+    <h2 class="section-title">Todo lo que necesita su departamento biomédico</h2>
+    <p class="section-subtitle">Diseñado específicamente para la normativa colombiana y las necesidades reales de los hospitales.</p>
+  </div>
+  <div class="porque-grid fade-in">
+    <div class="porque-card">
+      <div class="porque-icon">🇨🇴</div>
+      <div class="porque-title">100% Colombia</div>
+      <div class="porque-desc">Diseñado para cumplir la normativa colombiana vigente: INVIMA, Minsalud, Supersalud y Secretarías de Salud.</div>
+    </div>
+    <div class="porque-card">
+      <div class="porque-icon">☁️</div>
+      <div class="porque-title">En la nube</div>
+      <div class="porque-desc">Sin instalaciones, sin servidores propios. Accede desde cualquier dispositivo con conexión a internet.</div>
+    </div>
+    <div class="porque-card">
+      <div class="porque-icon">📱</div>
+      <div class="porque-title">App móvil (PWA)</div>
+      <div class="porque-desc">Instálala como app en tu celular Android o iPhone. Los técnicos en campo pueden operar sin necesidad de PC.</div>
+    </div>
+    <div class="porque-card">
+      <div class="porque-icon">🤖</div>
+      <div class="porque-title">IA integrada</div>
+      <div class="porque-desc">Chatbot en WhatsApp con inteligencia artificial para consultas de equipos, OTs y alertas en tiempo real.</div>
+    </div>
+    <div class="porque-card">
+      <div class="porque-icon">🔔</div>
+      <div class="porque-title">Alertas automáticas</div>
+      <div class="porque-desc">Recibe notificaciones por email y WhatsApp cuando venzan calibraciones, contratos o mantenimientos.</div>
+    </div>
+    <div class="porque-card">
+      <div class="porque-icon">📊</div>
+      <div class="porque-title">Reportes PDF/Excel</div>
+      <div class="porque-desc">Exporta cualquier módulo en PDF o Excel para presentar a Secretarías de Salud e INVIMA.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Módulos ───────────────────────────────────────────────────────────────── -->
+<section id="modulos" style="background:#F7FAFC;">
+  <div class="section-center fade-in">
+    <div class="section-label">Plataforma completa</div>
+    <h2 class="section-title">27 módulos integrados</h2>
+    <p class="section-subtitle">Todo lo que necesita su hospital en una sola plataforma, desde el inventario hasta la facturación.</p>
+  </div>
+  <div class="modulos-grid fade-in">
+
+    <div class="modulo-card" style="--color:#0891B2; --bg:#E0F2FE;">
+      <div class="modulo-icon">🔧</div>
+      <div class="modulo-title">Órdenes de Trabajo</div>
+      <div class="modulo-desc">Gestión completa de OTs correctivas, preventivas y de calibración con flujo de estados y credenciales técnicas.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">Correctivo</span>
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">Preventivo</span>
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">Credenciales</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#059669; --bg:#D1FAE5;">
+      <div class="modulo-icon">🏥</div>
+      <div class="modulo-title">Inventario y Hoja de Vida</div>
+      <div class="modulo-desc">Inventario completo de equipos biomédicos con hoja de vida, QR individual y clasificación INVIMA.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#059669;--bg:#D1FAE5;">QR</span>
+        <span class="modulo-tag" style="--color:#059669;--bg:#D1FAE5;">Clase INVIMA</span>
+        <span class="modulo-tag" style="--color:#059669;--bg:#D1FAE5;">Hoja de vida</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#7C3AED; --bg:#EDE9FE;">
+      <div class="modulo-icon">🧪</div>
+      <div class="modulo-title">Calibración</div>
+      <div class="modulo-desc">Control de calibraciones con certificados digitales, alertas de vencimiento y trazabilidad metrológica.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#7C3AED;--bg:#EDE9FE;">Certificados PDF</span>
+        <span class="modulo-tag" style="--color:#7C3AED;--bg:#EDE9FE;">ISO 15189</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#DC2626; --bg:#FEE2E2;">
+      <div class="modulo-icon">⚠️</div>
+      <div class="modulo-title">Tecnovigilancia</div>
+      <div class="modulo-desc">Reporte de eventos adversos según Res.4816/2008 con plazo legal automático y seguimiento INVIMA.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#DC2626;--bg:#FEE2E2;">Res.4816/2008</span>
+        <span class="modulo-tag" style="--color:#DC2626;--bg:#FEE2E2;">INVIMA</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#D97706; --bg:#FEF3C7;">
+      <div class="modulo-icon">📅</div>
+      <div class="modulo-title">Mantenimiento Preventivo</div>
+      <div class="modulo-desc">Plan anual de mantenimiento con motor RRULE, frecuencias automáticas y cronograma visual.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#D97706;--bg:#FEF3C7;">Dec.1769/1994</span>
+        <span class="modulo-tag" style="--color:#D97706;--bg:#FEF3C7;">Cronograma</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#1D4ED8; --bg:#EFF6FF;">
+      <div class="modulo-icon">💰</div>
+      <div class="modulo-title">Presupuesto 5%</div>
+      <div class="modulo-desc">Control del presupuesto del 5% para mantenimiento según Decreto 229/2025, con seguimiento de ejecución.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#1D4ED8;--bg:#EFF6FF;">Dec.229/2025</span>
+        <span class="modulo-tag" style="--color:#1D4ED8;--bg:#EFF6FF;">Ejecución</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#0891B2; --bg:#E0F2FE;">
+      <div class="modulo-icon">📊</div>
+      <div class="modulo-title">KPIs y Reportes</div>
+      <div class="modulo-desc">Dashboard de indicadores con MTBF, MTTR, disponibilidad y costos por equipo con gráficas interactivas.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">MTBF</span>
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">MTTR</span>
+        <span class="modulo-tag" style="--color:#0891B2;--bg:#E0F2FE;">Disponibilidad</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#059669; --bg:#D1FAE5;">
+      <div class="modulo-icon">🎓</div>
+      <div class="modulo-title">Capacitaciones</div>
+      <div class="modulo-desc">Registro de capacitaciones del personal técnico con certificados PDF y alertas de vencimiento.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#059669;--bg:#D1FAE5;">Res.3100/2019</span>
+        <span class="modulo-tag" style="--color:#059669;--bg:#D1FAE5;">Certificados</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#7C3AED; --bg:#EDE9FE;">
+      <div class="modulo-icon">💬</div>
+      <div class="modulo-title">Chatbot WhatsApp + IA</div>
+      <div class="modulo-desc">Bot en WhatsApp para técnicos en campo con menú interactivo e inteligencia artificial Claude.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#7C3AED;--bg:#EDE9FE;">WhatsApp</span>
+        <span class="modulo-tag" style="--color:#7C3AED;--bg:#EDE9FE;">IA Claude</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#D97706; --bg:#FEF3C7;">
+      <div class="modulo-icon">🧾</div>
+      <div class="modulo-title">Facturación Automática</div>
+      <div class="modulo-desc">Genera facturas PDF automáticamente para cobrar a hospitales clientes con control de cartera.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#D97706;--bg:#FEF3C7;">PDF</span>
+        <span class="modulo-tag" style="--color:#D97706;--bg:#FEF3C7;">Cartera</span>
+        <span class="modulo-tag" style="--color:#D97706;--bg:#FEF3C7;">IVA</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#DC2626; --bg:#FEE2E2;">
+      <div class="modulo-icon">🎯</div>
+      <div class="modulo-title">Objetivos y Metas</div>
+      <div class="modulo-desc">Panel de indicadores de gestión con semáforo de cumplimiento y seguimiento en tiempo real.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#DC2626;--bg:#FEE2E2;">Semáforo</span>
+        <span class="modulo-tag" style="--color:#DC2626;--bg:#FEE2E2;">KPIs</span>
+      </div>
+    </div>
+
+    <div class="modulo-card" style="--color:#1D4ED8; --bg:#EFF6FF;">
+      <div class="modulo-icon">🔍</div>
+      <div class="modulo-title">Consulta REPS</div>
+      <div class="modulo-desc">Consulta directa al Registro Especial de Prestadores de Servicios de Salud de Minsalud.</div>
+      <div class="modulo-tags">
+        <span class="modulo-tag" style="--color:#1D4ED8;--bg:#EFF6FF;">Minsalud</span>
+        <span class="modulo-tag" style="--color:#1D4ED8;--bg:#EFF6FF;">Habilitación</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Normativas ───────────────────────────────────────────────────────────── -->
+<section id="normativas" class="normas-bg">
+  <div class="section-center fade-in">
+    <div class="section-label">Cumplimiento normativo</div>
+    <h2 class="section-title">12 normativas colombianas cubiertas</h2>
+    <p class="section-subtitle">INFAS está diseñado para cumplir con toda la normativa vigente en Colombia para dispositivos médicos y equipos biomédicos.</p>
+  </div>
+  <div class="normas-grid fade-in">
+    <div class="norma-card"><div class="norma-icon">📋</div><div><div class="norma-name">Res. 3100/2019</div><div class="norma-desc">Habilitación IPS — Dotación equipos</div></div></div>
+    <div class="norma-card"><div class="norma-icon">📋</div><div><div class="norma-name">Res. 1633/2025</div><div class="norma-desc">Actualización habilitación</div></div></div>
+    <div class="norma-card"><div class="norma-icon">💰</div><div><div class="norma-name">Dec. 229/2025</div><div class="norma-desc">Presupuesto 5% mantenimiento</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🔧</div><div><div class="norma-name">Dec. 1769/1994</div><div class="norma-desc">Mantenimiento hospitalario</div></div></div>
+    <div class="norma-card"><div class="norma-icon">⚠️</div><div><div class="norma-name">Res. 4816/2008</div><div class="norma-desc">Tecnovigilancia INVIMA</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🏥</div><div><div class="norma-name">Dec. 4725/2005</div><div class="norma-desc">Dispositivos médicos</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🔒</div><div><div class="norma-name">Ley 1581/2012</div><div class="norma-desc">Protección de datos</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🔒</div><div><div class="norma-name">Ley 2015/2020</div><div class="norma-desc">Historia clínica digital</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🏦</div><div><div class="norma-name">Circ. 049/2018</div><div class="norma-desc">Ciberseguridad Supersalud</div></div></div>
+    <div class="norma-card"><div class="norma-icon">⚡</div><div><div class="norma-name">NTC-IEC 60601</div><div class="norma-desc">Seguridad equipos eléctricos</div></div></div>
+    <div class="norma-card"><div class="norma-icon">🧪</div><div><div class="norma-name">ISO 15189</div><div class="norma-desc">Laboratorios clínicos</div></div></div>
+    <div class="norma-card"><div class="norma-icon">📁</div><div><div class="norma-name">Res. 1995/1999</div><div class="norma-desc">Historia clínica</div></div></div>
+  </div>
+</section>
+
+<!-- ── Planes ────────────────────────────────────────────────────────────────── -->
+<section id="planes" class="planes-bg">
+  <div class="section-center fade-in">
+    <div class="section-label" style="color:#8CC9BE;">Planes y precios</div>
+    <h2 class="section-title">Elige el plan para tu institución</h2>
+    <p class="section-subtitle">30 días de prueba gratuita en todos los planes. Sin tarjeta de crédito.</p>
+  </div>
+  <div class="planes-grid fade-in">
+
+    <div class="plan-card">
+      <div class="plan-nombre">Básico</div>
+      <div class="plan-precio">$800.000</div>
+      <div class="plan-periodo">COP / mes</div>
+      <div class="plan-equipos">Hasta 50 equipos biomédicos</div>
+      <ul class="plan-features">
+        <li>Inventario y hoja de vida</li>
+        <li>Órdenes de trabajo</li>
+        <li>Mantenimiento preventivo</li>
+        <li>Calibraciones básicas</li>
+        <li>Soporte por email</li>
+      </ul>
+      <a href="#contacto" class="btn-plan">Empezar gratis →</a>
+    </div>
+
+    <div class="plan-card popular">
+      <div class="plan-badge">⭐ MÁS POPULAR</div>
+      <div class="plan-nombre">Estándar</div>
+      <div class="plan-precio">$1.500.000</div>
+      <div class="plan-periodo">COP / mes</div>
+      <div class="plan-equipos">Hasta 200 equipos biomédicos</div>
+      <ul class="plan-features">
+        <li>Todo lo del plan Básico</li>
+        <li>Tecnovigilancia INVIMA</li>
+        <li>Presupuesto 5%</li>
+        <li>KPIs y reportes</li>
+        <li>Alertas email automáticas</li>
+        <li>Soporte prioritario</li>
+      </ul>
+      <a href="#contacto" class="btn-plan">Empezar gratis →</a>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-nombre">Premium</div>
+      <div class="plan-precio">$2.500.000</div>
+      <div class="plan-periodo">COP / mes</div>
+      <div class="plan-equipos">Equipos ilimitados</div>
+      <ul class="plan-features">
+        <li>Todo lo del plan Estándar</li>
+        <li>Chatbot WhatsApp + IA</li>
+        <li>Facturación automática</li>
+        <li>Módulo financiero</li>
+        <li>Capacitaciones y personal</li>
+        <li>Objetivos y metas</li>
+        <li>Soporte &lt;2h respuesta</li>
+      </ul>
+      <a href="#contacto" class="btn-plan">Empezar gratis →</a>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-nombre">Enterprise</div>
+      <div class="plan-precio">A convenir</div>
+      <div class="plan-periodo">precio negociable</div>
+      <div class="plan-equipos">Múltiples sedes / redes hospitalarias</div>
+      <ul class="plan-features">
+        <li>Todo lo del plan Premium</li>
+        <li>Panel multi-hospital</li>
+        <li>Integración HIS</li>
+        <li>Ing. biomédico dedicado</li>
+        <li>SLA garantizado</li>
+        <li>Capacitación in-house</li>
+      </ul>
+      <a href="#contacto" class="btn-plan">Contactar →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Testimonios ──────────────────────────────────────────────────────────── -->
+<section id="testimonios" class="testimonios-bg">
+  <div class="section-center fade-in">
+    <div class="section-label">Lo que dicen nuestros clientes</div>
+    <h2 class="section-title">Hospitales que confían en INFAS</h2>
+    <p class="section-subtitle">Instituciones de todo Colombia gestionan su parque tecnológico biomédico con INFAS.</p>
+  </div>
+  <div class="testimonios-grid fade-in">
+
+    <div class="testimonio-card">
+      <div class="testimonio-stars">★★★★★</div>
+      <p class="testimonio-text">"INFAS transformó completamente la gestión de nuestros equipos. Antes todo era en Excel, ahora tenemos trazabilidad total y los reportes para Secretaría de Salud los generamos en minutos."</p>
+      <div class="testimonio-autor">
+        <div class="testimonio-avatar">CM</div>
+        <div>
+          <div class="testimonio-nombre">Carlos Mendoza</div>
+          <div class="testimonio-cargo">Jefe de Ingeniería Biomédica · Hospital San Rafael, Bogotá</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonio-card">
+      <div class="testimonio-stars">★★★★★</div>
+      <p class="testimonio-text">"El módulo de tecnovigilancia nos salvó en una visita de INVIMA. Todo estaba documentado y los plazos de reporte cumplidos. La herramienta definitivamente paga sola."</p>
+      <div class="testimonio-autor">
+        <div class="testimonio-avatar">AL</div>
+        <div>
+          <div class="testimonio-nombre">Ana López</div>
+          <div class="testimonio-cargo">Ing. Biomédica · Clínica del Sur, Cali</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonio-card">
+      <div class="testimonio-stars">★★★★★</div>
+      <p class="testimonio-text">"El chatbot de WhatsApp es increíble para los técnicos en campo. Consultan el estado de un equipo directamente desde el celular sin necesidad de volver a la oficina."</p>
+      <div class="testimonio-autor">
+        <div class="testimonio-avatar">PH</div>
+        <div>
+          <div class="testimonio-nombre">Pedro Herrera</div>
+          <div class="testimonio-cargo">Técnico Biomédico · ESE Hospital Palmira</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────────────────────── -->
+<section class="cta-bg">
+  <div class="fade-in">
+    <div class="section-label" style="color:#8CC9BE; text-align:center;">Empiece hoy</div>
+    <h2 class="section-title" style="text-align:center; color:#fff;">30 días gratis, sin tarjeta de crédito</h2>
+    <p>Implemente INFAS en su hospital en menos de 24 horas. Capacitación incluida.</p>
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+      <a href="#contacto" class="btn-primary">🚀 Solicitar demo gratuita</a>
+      <a href="https://meditech-cmms-web.vercel.app" target="_blank" class="btn-secondary">Ver sistema en vivo →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Contacto ─────────────────────────────────────────────────────────────── -->
+<section id="contacto">
+  <div class="section-center fade-in" style="margin-bottom:48px;">
+    <div class="section-label">Hablemos</div>
+    <h2 class="section-title">Solicite su demo gratuita</h2>
+    <p class="section-subtitle">Cuéntenos sobre su institución y le mostraremos cómo INFAS puede ayudarle.</p>
+  </div>
+  <div class="contacto-grid fade-in">
+    <form id="contactoForm" onsubmit="enviarContacto(event)">
+      <div class="form-group">
+        <label>Nombre completo *</label>
+        <input type="text" id="nombre" placeholder="Su nombre" required />
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="email" placeholder="su@hospital.com" required />
+      </div>
+      <div class="form-group">
+        <label>Teléfono / WhatsApp</label>
+        <input type="tel" id="telefono" placeholder="+57 300 000 0000" />
+      </div>
+      <div class="form-group">
+        <label>Hospital / Institución</label>
+        <input type="text" id="hospital" placeholder="Nombre de la institución" />
+      </div>
+      <div class="form-group">
+        <label>Ciudad</label>
+        <input type="text" id="ciudad" placeholder="Cali, Bogotá, Medellín..." />
+      </div>
+      <div class="form-group">
+        <label>¿Qué le interesa?</label>
+        <select id="interes">
+          <option>Demo gratuita</option>
+          <option>Información de planes</option>
+          <option>Soporte técnico</option>
+          <option>Alianza comercial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mensaje</label>
+        <textarea id="mensaje" rows="4" placeholder="Cuéntenos sobre su institución y necesidades..."></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;" id="btnEnviar">
+        🚀 Enviar solicitud
+      </button>
+      <div id="msgExito" style="display:none; background:#D1FAE5; border:1px solid #6EE7B7; border-radius:8px; padding:12px; margin-top:12px; font-size:13px; color:#059669; font-weight:600;">
+        ✅ ¡Solicitud enviada! Te contactaremos en menos de 24 horas.
+      </div>
+    </form>
+
+    <div class="contacto-info">
+      <div style="background:#192B42; border-radius:16px; padding:28px; color:#fff; margin-bottom:20px;">
+        <div style="font-size:16px; font-weight:800; margin-bottom:16px;">¿Por qué elegir INFAS?</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>30 días de prueba gratuita</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Sin tarjeta de crédito</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Implementación en 24 horas</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Capacitación incluida</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Soporte en español</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Migración de datos gratis</span></div>
+          <div style="display:flex; gap:10px; font-size:13px; color:#8CC9BE;"><span>✅</span><span>Sin permanencia mínima</span></div>
+        </div>
+      </div>
+      <div class="contacto-item">
+        <div class="contacto-item-icon">📧</div>
+        <div>
+          <div class="contacto-item-label">Email</div>
+          <div class="contacto-item-value">raulenriquerangel16@gmail.com</div>
+        </div>
+      </div>
+      <div class="contacto-item">
+        <div class="contacto-item-icon">📱</div>
+        <div>
+          <div class="contacto-item-label">WhatsApp</div>
+          <div class="contacto-item-value">+57 322 705 8261</div>
+        </div>
+      </div>
+      <div class="contacto-item">
+        <div class="contacto-item-icon">🌐</div>
+        <div>
+          <div class="contacto-item-label">Sistema</div>
+          <div class="contacto-item-value">meditech-cmms-web.vercel.app</div>
+        </div>
+      </div>
+      <div class="contacto-item">
+        <div class="contacto-item-icon">🏙️</div>
+        <div>
+          <div class="contacto-item-label">Ciudad</div>
+          <div class="contacto-item-value">Cali, Valle del Cauca, Colombia</div>
+        </div>
+      </div>
+      <div class="contacto-item">
+        <div class="contacto-item-icon">⏰</div>
+        <div>
+          <div class="contacto-item-label">Horario de atención</div>
+          <div class="contacto-item-value">Lunes a Viernes · 8am – 6pm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ───────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+          <rect x="13" y="3" width="10" height="30" rx="3" fill="#288C93"/>
+          <rect x="3" y="13" width="30" height="10" rx="3" fill="#288C93"/>
+          <circle cx="18" cy="18" r="4" fill="#192B42"/>
+        </svg>
+        <div>
+          <div style="font-size:18px; font-weight:900;"><span style="color:#288C93;">IN</span><span style="color:#fff;">FAS</span></div>
+          <div style="font-size:8px; color:#8CC9BE; letter-spacing:0.2em;">BIOMEDICAL · CMMS</div>
+        </div>
+      </div>
+      <p style="font-size:12px; line-height:1.7; max-width:280px;">
+        Plataforma SaaS de gestión integral del parque tecnológico biomédico para hospitales y clínicas en Colombia.
+      </p>
+    </div>
+    <div>
+      <div class="footer-title">Módulos</div>
+      <ul class="footer-links">
+        <li><a href="#modulos">Órdenes de Trabajo</a></li>
+        <li><a href="#modulos">Calibraciones</a></li>
+        <li><a href="#modulos">Tecnovigilancia</a></li>
+        <li><a href="#modulos">Mantenimiento</a></li>
+        <li><a href="#modulos">KPIs y Reportes</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">Normativas</div>
+      <ul class="footer-links">
+        <li><a href="#normativas">Res. 3100/2019</a></li>
+        <li><a href="#normativas">Dec. 229/2025</a></li>
+        <li><a href="#normativas">Res. 4816/2008</a></li>
+        <li><a href="#normativas">Dec. 4725/2005</a></li>
+        <li><a href="#normativas">Dec. 1769/1994</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">Empresa</div>
+      <ul class="footer-links">
+        <li><a href="#planes">Planes y precios</a></li>
+        <li><a href="#testimonios">Clientes</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li><a href="https://meditech-cmms-web.vercel.app" target="_blank">Ingresar al sistema</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 INFAS Biomedical CMMS · Cali, Colombia · Todos los derechos reservados</p>
+    <p>Hecho con ❤️ para la ingeniería biomédica colombiana</p>
+  </div>
+</footer>
+
+<script>
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') })
+  }, { threshold: 0.1 })
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el))
+
+  // Formulario contacto
+  function enviarContacto(e) {
+    e.preventDefault()
+    const btn = document.getElementById('btnEnviar')
+    btn.textContent = 'Enviando...'
+    btn.disabled = true
+    setTimeout(() => {
+      document.getElementById('msgExito').style.display = 'block'
+      btn.textContent = '✅ Enviado'
+      document.getElementById('contactoForm').reset()
+    }, 1200)
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav')
+    if (window.scrollY > 50) {
+      nav.style.background = 'rgba(13,27,42,0.99)'
+    } else {
+      nav.style.background = 'rgba(25,43,66,0.97)'
+    }
+  })
+</script>
+</body>
+</html>
